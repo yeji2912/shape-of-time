@@ -1,0 +1,752 @@
+/* 01 NUCLEATION — 밝은 핑크 그레이 실험 공간. 16:9 스테이지를 화면 안에 맞춰(contain) 배치 */
+
+.nuc {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  overflow: hidden;
+  color: #2a292d;
+  --nw: min(100vw, 177.78vh);
+  --nh: calc(var(--nw) * 0.5625);
+  background:
+    radial-gradient(70% 60% at 50% 18%, #f3eeef 0%, rgba(243, 238, 239, 0) 70%),
+    radial-gradient(60% 40% at 50% 82%, #efe9eb 0%, rgba(239, 233, 235, 0) 70%),
+    linear-gradient(180deg, #e9e2e4 0%, #e6dfe2 60%, #e8e2e4 100%);
+  /* 오브제 안쪽에서 밝은 공간이 부드럽게 열림 (가장자리가 흐린 원형 마스크) */
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 55%, rgba(0, 0, 0, 0) 70%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 55%, rgba(0, 0, 0, 0) 70%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 50% 50%;
+  mask-position: 50% 50%;
+  -webkit-mask-size: 0vmax 0vmax;
+  mask-size: 0vmax 0vmax;
+  transition:
+    -webkit-mask-size 1.15s cubic-bezier(0.65, 0, 0.25, 1),
+    mask-size 1.15s cubic-bezier(0.65, 0, 0.25, 1);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.nuc.is-entered {
+  -webkit-mask-size: 300vmax 300vmax;
+  mask-size: 300vmax 300vmax;
+}
+
+.nuc.is-leaving {
+  -webkit-mask-size: 0vmax 0vmax;
+  mask-size: 0vmax 0vmax;
+  transition:
+    -webkit-mask-size 0.72s cubic-bezier(0.65, 0, 0.35, 1),
+    mask-size 0.72s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.nuc.is-reduced {
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.nuc.is-reduced.is-entered {
+  opacity: 1;
+}
+
+.nuc.is-reduced.is-leaving {
+  opacity: 0;
+}
+
+.nuc__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--nw);
+  height: var(--nh);
+  transform: translate(-50%, -50%);
+}
+
+.nuc__scene {
+  position: absolute;
+  inset: 0;
+}
+
+.nuc__scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 포착 순간의 짧은 빛 */
+.nuc__flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(60% 60% at 50% 55%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.3) 70%, rgba(255, 255, 255, 0));
+  opacity: 0;
+  animation: nuc-flash 0.7s ease-out;
+}
+
+.nuc__flash:first-child {
+  animation: none;
+}
+
+@keyframes nuc-flash {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- 등장 ---------- */
+.nuc__in {
+  opacity: 0;
+  transition: opacity 0.7s ease var(--d);
+}
+
+.is-entered .nuc__in {
+  opacity: 1;
+}
+
+.is-leaving .nuc__in {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* ---------- 공통 타이포 ---------- */
+.nuc button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.nuc p {
+  margin: 0;
+}
+
+.nuc__label,
+.nuc__kicker,
+.nuc__side {
+  font-size: max(10px, calc(var(--nw) * 0.0082));
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+/* ---------- 상단 ---------- */
+.nuc__nav {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 4.9%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nuc__side {
+  display: flex;
+  gap: 1.6em;
+}
+
+.nuc__side a {
+  transition: opacity 0.3s ease;
+}
+
+.nuc__side a:hover {
+  opacity: 0.6;
+}
+
+.nuc__logo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: max(16px, calc(var(--nw) * 0.0215));
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 단계 목록 ---------- */
+.nuc__phases {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.nuc__phases ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nuc__kicker {
+  position: absolute;
+  left: 3.5%;
+  top: 16.9%;
+  transform: translateY(-50%);
+}
+
+.nuc__arc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10.4%;
+  height: 100%;
+}
+
+.nuc__arc path {
+  stroke: rgba(42, 41, 45, 0.35);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.nuc__phase {
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
+  pointer-events: auto;
+}
+
+.nuc__phase--contact {
+  --cx: 6.3%;
+  --cy: 28.1%;
+  --gap: 1.6;
+}
+
+.nuc__phase--crystallize {
+  --cx: 5.25%;
+  --cy: 39.6%;
+  --gap: 2.4;
+}
+
+.nuc__phase--accumulate {
+  --cx: 6%;
+  --cy: 50.6%;
+  --gap: 2.4;
+}
+
+.nuc__phase button {
+  display: flex;
+  align-items: center;
+  transform: translate(calc(var(--nw) * -0.0195), -50%);
+}
+
+.nuc__thumb {
+  position: relative;
+  width: calc(var(--nw) * 0.039);
+  height: calc(var(--nw) * 0.039);
+  border-radius: 50%;
+  background-color: #e7e0e6;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  opacity: 0.78;
+  transition:
+    opacity 0.6s ease,
+    box-shadow 0.6s ease;
+}
+
+.nuc__thumb.is-water {
+  filter: saturate(0.15) brightness(1.08);
+}
+
+.nuc__thumb::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid #2a292d;
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+
+.nuc__phase.is-current .nuc__thumb {
+  opacity: 1;
+}
+
+.nuc__phase.is-current .nuc__thumb::after {
+  opacity: 1;
+  transform: none;
+}
+
+.nuc__pno,
+.nuc__pname {
+  font-size: max(10px, calc(var(--nw) * 0.0082));
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: rgba(42, 41, 45, 0.55);
+  transition: color 0.6s ease;
+}
+
+.nuc__pno {
+  margin-left: calc(var(--nw) * 0.0105 * var(--gap));
+}
+
+.nuc__pname {
+  margin-left: 1.4em;
+}
+
+.nuc__phase.is-current .nuc__pno,
+.nuc__phase.is-current .nuc__pname,
+.nuc__phase.is-done .nuc__pname {
+  color: #2a292d;
+}
+
+.nuc__phase button:hover .nuc__thumb {
+  opacity: 1;
+}
+
+/* ---------- 오른쪽: 경과 시간 · 현재 단계 ---------- */
+.nuc__readout {
+  position: absolute;
+  left: 83.4%;
+  top: 21.7%;
+  width: 14%;
+}
+
+.nuc__readout .nuc__label:first-child {
+  transform: translateY(-50%);
+}
+
+.nuc__time {
+  margin-top: calc(var(--nw) * 0.006) !important;
+  font-size: calc(var(--nw) * 0.044);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nuc__label--gap {
+  margin-top: calc(var(--nw) * 0.03) !important;
+}
+
+.nuc__phasename {
+  margin-top: calc(var(--nw) * 0.009) !important;
+  font-size: calc(var(--nw) * 0.0185);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+.nuc__dots {
+  display: flex;
+  gap: calc(var(--nw) * 0.015);
+  margin-top: calc(var(--nw) * 0.028);
+}
+
+.nuc__dot {
+  width: calc(var(--nw) * 0.021);
+  height: calc(var(--nw) * 0.021);
+  border-radius: 50%;
+  box-shadow: 0 0 calc(var(--nw) * 0.008) rgba(255, 255, 255, 0.6) inset;
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+.nuc__captures {
+  margin-top: calc(var(--nw) * 0.026);
+}
+
+.nuc__captures ul {
+  margin: calc(var(--nw) * 0.008) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: calc(var(--nw) * 0.005);
+}
+
+.nuc__captures button {
+  display: grid;
+  grid-template-columns: calc(var(--nw) * 0.05) auto;
+  grid-template-rows: auto auto;
+  column-gap: calc(var(--nw) * 0.007);
+  align-items: center;
+  text-align: left;
+  animation: nuc-cap-in 0.6s ease;
+}
+
+@keyframes nuc-cap-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.nuc__captures img,
+.nuc__noimg {
+  grid-row: 1 / 3;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  background: #e5dee2;
+  box-shadow: 0 0 0 1px rgba(42, 41, 45, 0.12);
+}
+
+.nuc__ctime {
+  font-size: max(11px, calc(var(--nw) * 0.0078));
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nuc__cphase {
+  font-size: max(10px, calc(var(--nw) * 0.007));
+  color: rgba(42, 41, 45, 0.6);
+  letter-spacing: 0.04em;
+}
+
+.nuc__captures button:hover img {
+  box-shadow: 0 0 0 1px rgba(42, 41, 45, 0.5);
+}
+
+/* ---------- 왼쪽 아래 문구 ---------- */
+.nuc__copy {
+  position: absolute;
+  left: 3.5%;
+  top: 72.6%;
+  pointer-events: none;
+}
+
+.nuc__copy h1 {
+  margin: 0;
+  font-size: calc(var(--nw) * 0.0285);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.005em;
+}
+
+.nuc__copy p {
+  margin-top: calc(var(--nw) * 0.011);
+  font-size: calc(var(--nw) * 0.0108);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 재생 · 타임라인 ---------- */
+.nuc__controls {
+  position: absolute;
+  left: 32.4%;
+  width: 38.2%;
+  top: 84.4%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--nw) * 0.017);
+}
+
+.nuc__play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--nw) * 0.026);
+  height: calc(var(--nw) * 0.026);
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #2a292d inset;
+  transition: background 0.3s ease;
+}
+
+.nuc__play:hover {
+  background: rgba(42, 41, 45, 0.06);
+}
+
+.nuc__play svg {
+  width: 46%;
+  height: 46%;
+}
+
+.nuc__play path {
+  fill: none;
+  stroke: #2a292d;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.nuc__play path.fill {
+  fill: #2a292d;
+  stroke: none;
+}
+
+.nuc__track {
+  position: relative;
+  flex: 1;
+  height: 28px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.nuc__track:focus-visible {
+  outline: 1px solid rgba(42, 41, 45, 0.5);
+  outline-offset: 2px;
+}
+
+.nuc__rail,
+.nuc__fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  margin-top: -0.75px;
+}
+
+.nuc__rail {
+  background: rgba(42, 41, 45, 0.18);
+}
+
+.nuc__fill {
+  background: #2a292d;
+  transform-origin: 0 50%;
+}
+
+.nuc__tick {
+  position: absolute;
+  top: 50%;
+  width: 1px;
+  height: 7px;
+  margin-top: -3.5px;
+  background: rgba(42, 41, 45, 0.3);
+}
+
+.nuc__mark {
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -12px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #8f86d6;
+}
+
+.nuc__knob {
+  position: absolute;
+  top: 50%;
+  width: calc(var(--nw) * 0.0085);
+  height: calc(var(--nw) * 0.0085);
+  min-width: 11px;
+  min-height: 11px;
+  border-radius: 50%;
+  background: #2a292d;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- CAPTURE MOMENT ---------- */
+.nuc button.nuc__capture {
+  position: absolute;
+  left: 78%;
+  width: 19%;
+  top: 80.3%;
+  height: 6.1%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9em;
+  background: #2f2e33;
+  color: #fff;
+  font-size: max(11px, calc(var(--nw) * 0.0097));
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: background 0.3s ease;
+}
+
+.nuc button.nuc__capture:hover {
+  background: #1d1c20;
+}
+
+.nuc button.nuc__capture:active {
+  background: #45434b;
+}
+
+/* ---------- 하단 ---------- */
+.nuc__foot {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 92.6%;
+  display: flex;
+  justify-content: space-between;
+  padding-top: calc(var(--nw) * 0.011);
+  border-top: 1px solid rgba(42, 41, 45, 0.3);
+  font-size: max(10px, calc(var(--nw) * 0.0078));
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* ---------- 세로 화면(모바일) ---------- */
+@media (max-aspect-ratio: 4/5) {
+  .nuc {
+    --nw: 100vw;
+  }
+  .nuc__stage {
+    height: 100%;
+  }
+  .nuc__nav {
+    left: 5%;
+    right: 5%;
+    top: max(3%, env(safe-area-inset-top, 0px));
+  }
+  .nuc__nav .nuc__side:last-child {
+    display: none;
+  }
+  .nuc__logo {
+    position: static;
+    transform: none;
+    order: -1;
+    font-size: 17px;
+  }
+  .nuc__kicker {
+    left: 5%;
+    top: 9.5%;
+  }
+  .nuc__arc {
+    display: none;
+  }
+  .nuc__phase {
+    top: 14.5%;
+  }
+  .nuc__phase--contact {
+    --cx: 5%;
+  }
+  .nuc__phase--crystallize {
+    --cx: 36%;
+  }
+  .nuc__phase--accumulate {
+    --cx: 68%;
+  }
+  .nuc__phase button {
+    flex-direction: column;
+    align-items: flex-start;
+    transform: translateY(-50%);
+    gap: 6px;
+  }
+  .nuc__thumb {
+    width: 40px;
+    height: 40px;
+  }
+  .nuc__pno {
+    display: none;
+  }
+  .nuc__pname {
+    margin: 0;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+  }
+  .nuc__scene {
+    inset: 21% 0 auto 0;
+    height: 42%;
+  }
+  .nuc__readout {
+    left: 5%;
+    right: 5%;
+    width: auto;
+    top: 66%;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    row-gap: 4px;
+  }
+  .nuc__readout .nuc__label:first-child {
+    transform: none;
+  }
+  .nuc__time {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 38px;
+    margin: 0 !important;
+  }
+  .nuc__label--gap {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0 !important;
+    text-align: right;
+  }
+  .nuc__phasename {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 18px;
+    text-align: right;
+    margin: 0 !important;
+    align-self: end;
+  }
+  .nuc__dots {
+    grid-column: 1 / 3;
+    grid-row: 3;
+    margin-top: 10px;
+  }
+  .nuc__dot {
+    width: 18px;
+    height: 18px;
+  }
+  .nuc__captures {
+    display: none;
+  }
+  .nuc__copy {
+    display: none;
+  }
+  .nuc__controls {
+    left: 5%;
+    width: 90%;
+    top: 82%;
+    gap: 14px;
+  }
+  .nuc__play {
+    width: 40px;
+    height: 40px;
+  }
+  .nuc button.nuc__capture {
+    left: 5%;
+    width: 90%;
+    top: auto;
+    bottom: max(4%, env(safe-area-inset-bottom, 0px));
+    height: 50px;
+    font-size: 12px;
+  }
+  .nuc__foot {
+    display: none;
+  }
+}
+
+/* 두 순간이 모이면 나타나는 YOUR IMPRINT 진입 링크 (CAPTURE MOMENT 아래) */
+.nuc button.nuc__imprint {
+  position: absolute;
+  right: 3%;
+  top: 88.2%;
+  padding: 0 0 3px;
+  white-space: nowrap;
+  font-size: max(10px, calc(var(--nw) * 0.0075));
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border-bottom: 1px solid currentColor;
+  animation: nuc-cap-in 0.6s ease;
+  transition: opacity 0.3s ease;
+}
+
+.nuc button.nuc__imprint:hover {
+  opacity: 0.6;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .nuc button.nuc__imprint {
+    right: 5%;
+    top: auto;
+    bottom: calc(max(4%, env(safe-area-inset-bottom, 0px)) + 66px);
+    font-size: 10px;
+  }
+}

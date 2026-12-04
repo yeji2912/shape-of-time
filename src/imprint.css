@@ -1,0 +1,673 @@
+/* 02 — YOUR IMPRINT. 따뜻한 회색 종이 배경 위 16:9 스테이지(레퍼런스 1648×928 좌표를 --u 단위로) */
+
+.imp {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  overflow: hidden;
+  color: #383838;
+  --iw: min(100vw, 177.59vh);
+  --u: calc(var(--iw) / 1648);
+  background: #dcd8d2 var(--bg) center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.imp.is-in {
+  opacity: 1;
+}
+
+.imp.is-leaving {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.imp__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--iw);
+  height: calc(var(--u) * 928);
+  transform: translate(-50%, -50%);
+}
+
+:where(.imp) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ---------- 선: 궤도 타원, 십자, 연결선 ---------- */
+.imp__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #999;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.imp__lines * {
+  vector-effect: non-scaling-stroke;
+}
+
+.imp__lines circle {
+  fill: #383838;
+  stroke: none;
+}
+
+.imp__lines .imp__orbit {
+  opacity: 0.55;
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
+  transition: stroke-dashoffset 1.6s cubic-bezier(0.45, 0, 0.2, 1) 0.15s;
+}
+
+.imp__lines > :not(.imp__orbit) {
+  opacity: 0;
+  transition: opacity 0.6s ease 0.7s;
+}
+
+.imp.is-in .imp__lines .imp__orbit {
+  stroke-dashoffset: 0;
+}
+
+.imp.is-in .imp__lines > :not(.imp__orbit) {
+  opacity: 1;
+}
+
+/* ---------- 등장 공통 ---------- */
+.imp__fade {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.7s ease var(--d, 0ms),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
+}
+
+.imp.is-in .imp__fade {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 상단 ---------- */
+.imp__nav {
+  position: absolute;
+  inset: 0 0 auto 0;
+  font-size: max(10px, calc(var(--u) * 14));
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.imp__side {
+  position: absolute;
+  left: calc(var(--u) * 51);
+  top: calc(var(--u) * 39);
+  display: flex;
+  gap: 1.1em;
+}
+
+.imp__side--end {
+  left: auto;
+  right: calc(var(--u) * 48);
+}
+
+.imp__side a {
+  transition: opacity 0.3s ease;
+}
+
+.imp__side a:hover {
+  opacity: 0.55;
+}
+
+.imp__logo {
+  position: absolute;
+  left: calc(var(--u) * 824);
+  top: calc(var(--u) * 30);
+  transform: translateX(-50%);
+  font-size: max(17px, calc(var(--u) * 36));
+  font-weight: 400;
+  letter-spacing: calc(var(--u) * 2);
+}
+
+.imp__head {
+  position: absolute;
+  left: calc(var(--u) * 53);
+  top: calc(var(--u) * 132);
+}
+
+.imp__kicker {
+  margin: 0;
+  font-size: max(10px, calc(var(--u) * 14));
+  line-height: 1;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.imp__title {
+  margin: calc(var(--u) * 39) 0 0 calc(var(--u) * 2);
+  font-size: calc(var(--u) * 78);
+  font-weight: 300;
+  line-height: calc(var(--u) * 73);
+  letter-spacing: calc(var(--u) * -1);
+  text-transform: uppercase;
+}
+
+.imp__sub {
+  margin: calc(var(--u) * 14) 0 0 calc(var(--u) * 7);
+  font-size: calc(var(--u) * 22);
+  line-height: 1;
+  letter-spacing: calc(var(--u) * 2);
+}
+
+/* ---------- 주석 ---------- */
+.imp__note {
+  position: absolute;
+  margin: 0;
+  font-size: max(10px, calc(var(--u) * 12));
+  line-height: calc(var(--u) * 16);
+  font-style: italic;
+  letter-spacing: calc(var(--u) * 1);
+  color: #777;
+}
+
+.imp__note--a {
+  left: calc(var(--u) * 1258);
+  top: calc(var(--u) * 152);
+}
+
+.imp__note--b {
+  left: calc(var(--u) * 231);
+  top: calc(var(--u) * 674);
+}
+
+.imp__note--c {
+  left: calc(var(--u) * 1235);
+  top: calc(var(--u) * 698);
+}
+
+/* ---------- 궤도 위의 반투명 오브제 ---------- */
+.imp__orbits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.imp__obj {
+  position: absolute;
+  height: auto;
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.9s ease var(--d),
+    filter 1.1s ease var(--d);
+  animation: imp-float var(--fd) ease-in-out var(--d) infinite alternate;
+  will-change: transform;
+}
+
+.imp.is-in .imp__obj {
+  opacity: 1;
+  filter: none;
+}
+
+@keyframes imp-float {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(var(--fx), var(--fy)) rotate(0.6deg);
+  }
+}
+
+/* ---------- 중앙 청사진 ---------- */
+.imp__art {
+  position: absolute;
+  left: 32.656%;
+  top: 30.2%;
+  width: 34.39%;
+  margin: 0;
+}
+
+.imp__paper {
+  position: relative;
+  aspect-ratio: 1536 / 1024;
+  filter: drop-shadow(0 calc(var(--u) * 8) calc(var(--u) * 14) rgba(70, 58, 46, 0.16));
+}
+
+.imp__paper > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 노광 전: 흐릿한 빈 종이 */
+.imp__paperimg {
+  opacity: 0.55;
+  filter: blur(5px);
+  transition:
+    opacity 0.8s ease 0.15s,
+    filter 0.9s ease 0.15s;
+}
+
+.imp.is-in .imp__paperimg {
+  opacity: 1;
+  filter: none;
+}
+
+/* 현상: 옅은 시안 → 깊은 프러시안 블루, 흰 결정이 드러남 */
+.imp__pig {
+  opacity: 0;
+  filter: blur(9px) saturate(0.25) brightness(1.75);
+  transition:
+    opacity 0.9s ease 0.55s,
+    filter 1.25s cubic-bezier(0.3, 0, 0.2, 1) 0.6s;
+}
+
+.imp.is-dev .imp__pig {
+  opacity: 1;
+  filter: blur(0) saturate(1) brightness(1);
+}
+
+.imp__glow {
+  opacity: 0;
+  filter: blur(4px);
+  transition:
+    opacity 0.8s ease 1.15s,
+    filter 0.8s ease 1.15s;
+}
+
+.imp.is-dev .imp__glow {
+  opacity: 0.5;
+  filter: none;
+}
+
+/* 정착: 마지막에 물기가 빠지듯 옅은 막이 걷힘 */
+.imp__bath {
+  background: radial-gradient(70% 70% at 50% 50%, rgba(220, 236, 246, 0.5), rgba(220, 236, 246, 0.2));
+  opacity: 0;
+  transition: opacity 0.7s ease 1.45s;
+  mix-blend-mode: screen;
+}
+
+.imp.is-in .imp__bath {
+  opacity: 1;
+  transition: opacity 0.4s ease 0.4s;
+}
+
+.imp.is-dev .imp__bath {
+  opacity: 0;
+  transition: opacity 0.7s ease 1.45s;
+}
+
+.imp__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- TRACE 01 / 02 ---------- */
+.imp__trace {
+  display: contents;
+}
+
+.imp__tlabel {
+  position: absolute;
+  top: calc(var(--u) * 441);
+  margin: 0;
+  font-size: max(10px, calc(var(--u) * 14));
+  line-height: 1;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.imp__trace--1 .imp__tlabel {
+  left: calc(var(--u) * 64);
+}
+
+.imp__trace--2 .imp__tlabel {
+  right: calc(var(--u) * 63);
+}
+
+.imp__thumb {
+  position: absolute;
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.6s ease 0.05s,
+    filter 0.7s ease 0.05s;
+}
+
+.imp.is-in .imp__thumb {
+  opacity: 1;
+  filter: none;
+}
+
+.imp__trace--1 .imp__thumb {
+  left: 3.917%;
+  top: 52.456%;
+  width: 9.914%;
+}
+
+.imp__trace--2 .imp__thumb {
+  left: 85.553%;
+  top: 53.039%;
+  width: 10.228%;
+}
+
+/* 포착한 형태를 작은 반투명 얼음 조각처럼 */
+.imp__thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: saturate(0.7) brightness(1.06) drop-shadow(0 3px 5px rgba(90, 96, 130, 0.18));
+  opacity: 0.9;
+  animation: imp-float 7s ease-in-out infinite alternate;
+  --fx: 0px;
+  --fy: -4px;
+}
+
+.imp__trace--2 .imp__thumb img {
+  animation-duration: 8.4s;
+  animation-delay: -2s;
+}
+
+/* 흔적이 종이로 건너가며 하나로 합쳐짐 */
+.imp__thumb img.imp__ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  animation: none;
+  filter: saturate(0.4) brightness(1.3) blur(1px);
+  pointer-events: none;
+}
+
+.imp.is-in .imp__ghost {
+  animation: imp-fly 1s cubic-bezier(0.5, 0, 0.25, 1) 0.3s both;
+}
+
+.imp__trace--1 .imp__ghost {
+  --gx: calc(var(--u) * 675);
+  --gy: calc(var(--u) * -54);
+}
+
+.imp__trace--2 .imp__ghost {
+  --gx: calc(var(--u) * -673);
+  --gy: calc(var(--u) * -65);
+}
+
+@keyframes imp-fly {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--gx), var(--gy)) scale(2.4);
+    filter: saturate(0.2) brightness(1.5) blur(8px);
+  }
+}
+
+.imp__tmeta {
+  position: absolute;
+  top: 63.2%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 6);
+  opacity: 0;
+  transition: opacity 0.6s ease 0.5s;
+}
+
+.imp.is-in .imp__tmeta {
+  opacity: 1;
+}
+
+.imp__trace--1 .imp__tmeta {
+  left: calc(var(--u) * 64);
+}
+
+.imp__trace--2 .imp__tmeta {
+  right: calc(var(--u) * 63);
+  text-align: right;
+}
+
+.imp__ttime {
+  font-size: max(15px, calc(var(--u) * 24));
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.imp__tstate {
+  font-size: max(9px, calc(var(--u) * 11));
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #777;
+}
+
+/* ---------- 하단 ---------- */
+.imp__return {
+  position: absolute;
+  left: calc(var(--u) * 55);
+  top: calc(var(--u) * 783);
+  padding: 0;
+  font-size: max(10px, calc(var(--u) * 14));
+  line-height: 1;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  transition:
+    opacity 0.7s ease var(--d),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d);
+}
+
+.imp__return:hover {
+  opacity: 0.55 !important;
+  transition: opacity 0.3s ease;
+}
+
+.imp__save {
+  position: absolute;
+  left: calc(var(--u) * 1306);
+  top: calc(var(--u) * 763);
+  width: calc(var(--u) * 294);
+  height: calc(var(--u) * 56);
+  min-height: 36px;
+  background: #3c3c3c;
+  color: #fff;
+  font-size: max(10px, calc(var(--u) * 14));
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.imp__save:hover:not(:disabled) {
+  background: #262626;
+}
+
+.imp__save:disabled {
+  cursor: default;
+}
+
+.imp.is-in .imp__save:disabled {
+  opacity: 0.55;
+}
+
+.imp__foot {
+  position: absolute;
+  left: calc(var(--u) * 53);
+  right: calc(var(--u) * 50);
+  top: calc(var(--u) * 874);
+  display: flex;
+  justify-content: space-between;
+  font-size: max(9px, calc(var(--u) * 11));
+  line-height: 1;
+  letter-spacing: 0.27em;
+  text-transform: uppercase;
+}
+
+.imp__foot p {
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* ---------- 움직임 줄이기 ---------- */
+.imp.is-reduced *,
+.imp.is-reduced {
+  animation: none !important;
+  transition-duration: 0.01s !important;
+  transition-delay: 0s !important;
+}
+
+/* ---------- 세로 화면 (모바일) ---------- */
+@media (max-aspect-ratio: 4/5) {
+  .imp {
+    --iw: 100vw;
+    --u: calc(100vw / 390);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background-size: auto 100%;
+  }
+  .imp__stage {
+    position: relative;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: auto;
+    min-height: 100%;
+    transform: none;
+    padding: max(20px, env(safe-area-inset-top, 0px)) 20px max(22px, env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+  }
+  .imp__lines,
+  .imp__note,
+  .imp__ghost,
+  .imp__side--end {
+    display: none;
+  }
+  .imp__orbits {
+    display: none;
+  }
+  .imp__nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+  }
+  .imp__side,
+  .imp__logo {
+    position: static;
+    transform: none;
+  }
+  .imp__logo {
+    order: -1;
+    font-size: 17px;
+    letter-spacing: 1px;
+  }
+  .imp__head {
+    position: relative;
+    left: 0;
+    top: 0;
+    margin-top: 34px;
+  }
+  .imp__kicker {
+    font-size: 10px;
+  }
+  .imp__title {
+    margin: 16px 0 0;
+    font-size: 44px;
+    line-height: 42px;
+    letter-spacing: -0.5px;
+  }
+  .imp__sub {
+    margin: 10px 0 0 2px;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  .imp__art {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    margin: 30px 0 0;
+  }
+  .imp__traces {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 26px;
+  }
+  .imp__trace {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .imp__trace--2 {
+    align-items: flex-end;
+    text-align: right;
+  }
+  .imp__tlabel,
+  .imp__thumb,
+  .imp__tmeta {
+    position: static;
+  }
+  .imp__tlabel {
+    font-size: 10px;
+  }
+  .imp__trace .imp__thumb {
+    width: 82%;
+  }
+  .imp__ttime {
+    font-size: 20px;
+  }
+  .imp__return,
+  .imp__save,
+  .imp__foot {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+  }
+  .imp__return {
+    order: 10;
+    margin-top: 30px;
+    align-self: flex-start;
+    font-size: 11px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #999;
+  }
+  .imp__save {
+    order: 11;
+    margin-top: 18px;
+    width: 100%;
+    height: 50px;
+    font-size: 11px;
+  }
+  .imp__foot {
+    order: 12;
+    margin-top: 26px;
+    padding-top: 12px;
+    border-top: 1px solid #999;
+    font-size: 7.5px;
+    letter-spacing: 0.18em;
+    gap: 12px;
+  }
+}

@@ -1,0 +1,417 @@
+/* Explore Material 아카이브 — 블랙 공간. 16:9 스테이지를 화면 안에 맞춰(contain) 배치 */
+
+.arc {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  --aw: min(100vw, 177.78vh);
+  --ah: calc(var(--aw) * 0.5625);
+  transition: opacity 0.65s ease;
+}
+
+.arc.is-leaving {
+  opacity: 0;
+}
+
+.arc.is-pointing {
+  cursor: pointer;
+}
+
+.arc__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--aw);
+  height: var(--ah);
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- 오브제 ---------- */
+.arc__obj {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.97);
+  transition:
+    opacity 0.75s cubic-bezier(0.3, 0.6, 0.3, 1) var(--d),
+    transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d);
+}
+
+.is-entered .arc__obj {
+  opacity: 1;
+  transform: none;
+}
+
+/* 호버: 나머지는 불투명도를 약간 낮춤 */
+.is-entered.has-hover .arc__obj:not(.is-hover) {
+  opacity: 0.42;
+  transition: opacity 0.6s ease;
+}
+
+.is-entered.has-hover .arc__obj.is-hover {
+  transition: opacity 0.6s ease;
+}
+
+/* 선택: 다른 두 오브제는 서서히 사라짐, 선택한 오브제는 맨 위로 */
+.is-entered.has-selected .arc__obj:not(.is-selected) {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.arc__obj.is-selected {
+  z-index: 2;
+}
+
+.arc__focus {
+  transform-origin: 50% 50%;
+  transition: transform 1.15s cubic-bezier(0.65, 0, 0.25, 1);
+  will-change: transform;
+}
+
+.arc__float {
+  will-change: transform;
+}
+
+.arc__hover {
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.8s ease;
+}
+
+.arc__hover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+}
+
+.arc__obj.is-hover .arc__hover {
+  transform: scale(1.1);
+  filter: brightness(1.12) drop-shadow(0 0 22px rgba(176, 186, 255, 0.28));
+}
+
+/* ---------- 왼쪽 타이틀 ---------- */
+.arc__intro {
+  position: absolute;
+  left: 4.75%;
+  top: 30.6%;
+}
+
+.arc__title {
+  margin: 0;
+  font-weight: 300;
+  font-size: calc(var(--aw) * 0.0345);
+  line-height: 1.16;
+  letter-spacing: 0.005em;
+}
+
+.arc__lede {
+  margin: calc(var(--aw) * 0.024) 0 0;
+  font-weight: 300;
+  font-size: max(12px, calc(var(--aw) * 0.0098));
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ---------- 번호 · 제목 · 설명 ---------- */
+.arc__label {
+  position: absolute;
+  left: 74.4%;
+  transform: translateY(-50%);
+  display: grid;
+  grid-template-columns: calc(var(--aw) * 0.049) auto;
+  column-gap: calc(var(--aw) * 0.018);
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.78);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.6s ease;
+}
+
+.arc__label:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 8px;
+}
+
+.arc__rule {
+  grid-row: 2;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.4);
+  transform-origin: 0 50%;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 0.6s ease;
+}
+
+.arc__no,
+.arc__name,
+.arc__desc {
+  grid-column: 2;
+}
+
+.arc__no {
+  grid-row: 1;
+  font-size: max(10px, calc(var(--aw) * 0.0076));
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5em;
+}
+
+.arc__name {
+  grid-row: 2;
+  font-size: max(12px, calc(var(--aw) * 0.0112));
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #fff;
+}
+
+.arc__desc {
+  grid-row: 3;
+  margin-top: 0.7em;
+  font-size: max(11px, calc(var(--aw) * 0.0086));
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 호버한 오브제의 텍스트 강조, 나머지는 낮춤 */
+.has-hover .arc__label {
+  color: rgba(255, 255, 255, 0.36);
+}
+
+.has-hover .arc__label .arc__name,
+.has-hover .arc__label .arc__desc {
+  color: rgba(255, 255, 255, 0.36);
+  transition: color 0.6s ease;
+}
+
+.has-hover .arc__label.is-hover,
+.has-hover .arc__label.is-hover .arc__name,
+.has-hover .arc__label.is-hover .arc__desc {
+  color: #fff;
+}
+
+.arc__label.is-hover .arc__rule {
+  background: #fff;
+  transform: scaleX(1.35);
+}
+
+/* ---------- 상단 / 하단 ---------- */
+.arc__nav {
+  position: absolute;
+  left: 3.6%;
+  right: 3.6%;
+  top: 4.4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: max(11px, calc(var(--aw) * 0.0095));
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.arc__menu {
+  display: flex;
+  gap: calc(var(--aw) * 0.03);
+}
+
+.arc__menu a,
+.arc__logo {
+  transition: opacity 0.4s ease;
+}
+
+.arc__menu a:hover,
+.arc__logo:hover {
+  opacity: 0.7;
+}
+
+.arc__logo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-42%);
+  padding-left: calc(var(--aw) * 0.024);
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+  font-size: max(16px, calc(var(--aw) * 0.0215));
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.1;
+}
+
+.arc__lang {
+  letter-spacing: 0.08em;
+}
+
+.arc__foot {
+  position: absolute;
+  left: 3.6%;
+  right: 3.6%;
+  top: 93.7%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: max(10px, calc(var(--aw) * 0.0076));
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.arc__foot p {
+  margin: 0;
+}
+
+.arc__count {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--aw) * 0.012);
+}
+
+.arc__bar {
+  position: relative;
+  display: block;
+  width: calc(var(--aw) * 0.068);
+  height: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.arc__bar span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 33.34%;
+  height: 100%;
+  background: #fff;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* 등장: 오브제 다음에 타이포그래피, 선택 시에는 텍스트가 서서히 사라짐 */
+.arc__fade {
+  opacity: 0;
+  transition: opacity 0.6s ease var(--d);
+}
+
+.is-entered .arc__fade {
+  opacity: 1;
+}
+
+.is-entered.has-selected .arc__fade {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.arc__label.arc__fade {
+  transition:
+    opacity 0.6s ease var(--d),
+    color 0.6s ease;
+}
+
+/* ---------- 움직임 감소 ---------- */
+.arc.is-reduced .arc__obj {
+  transform: none;
+}
+
+.arc.is-reduced .arc__focus,
+.arc.is-reduced .arc__hover {
+  transition: filter 0.4s ease;
+}
+
+.arc.is-reduced .arc__obj.is-hover .arc__hover {
+  transform: none;
+}
+
+/* ---------- 세로 화면(모바일) ---------- */
+@media (max-aspect-ratio: 4/5) {
+  .arc {
+    --aw: 100vw;
+    --ah: 100%;
+  }
+  .arc__stage {
+    height: 100%;
+  }
+  .arc__nav {
+    left: 5%;
+    right: 5%;
+    top: max(3%, env(safe-area-inset-top, 0px));
+  }
+  .arc__menu {
+    display: none;
+  }
+  .arc__logo {
+    position: static;
+    transform: none;
+    padding-left: 0;
+    border-left: 0;
+    font-size: 18px;
+  }
+  .arc__intro {
+    left: 5%;
+    top: 10%;
+  }
+  .arc__title {
+    font-size: 9vw;
+  }
+  .arc__lede {
+    font-size: 13px;
+  }
+  .arc__obj {
+    left: 2% !important;
+    width: 64% !important;
+  }
+  .arc__obj--nucleation {
+    top: 36% !important;
+  }
+  .arc__obj--diffusion {
+    top: 55% !important;
+  }
+  .arc__obj--layering {
+    top: 74% !important;
+  }
+  .arc__label {
+    left: 68%;
+    grid-template-columns: 0 auto;
+    column-gap: 0;
+  }
+  .arc__label--nucleation {
+    top: 41% !important;
+  }
+  .arc__label--diffusion {
+    top: 60% !important;
+  }
+  .arc__label--layering {
+    top: 78.5% !important;
+  }
+  .arc__rule {
+    display: none;
+  }
+  .arc__name {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+  }
+  .arc__desc {
+    font-size: 11px;
+  }
+  .arc__no {
+    font-size: 11px;
+  }
+  .arc__foot {
+    left: 5%;
+    right: 5%;
+    top: auto;
+    bottom: max(3%, env(safe-area-inset-bottom, 0px));
+    transform: none;
+    font-size: 11px;
+  }
+}
