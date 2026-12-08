@@ -239,9 +239,14 @@ export function analyzeStream(img) {
 
 // sx, sy, sw, sh: 기존 물줄기 배치 상자 / len: 떨어진 길이(0~1) / a: 투명도
 export function drawStream(c, S, box, t, len, a, still) {
-  const { sx, sy, sw, sh } = box;
+  const { sy, sh, tipX, wb } = box;
   const { img, W, H, rows } = S;
-  if (len <= 0 || a <= 0) return;
+  if (len <= 0 || a <= 0 || sh <= 2) return;
+  // 바닥 폭(wb)과 바닥 중심(tipX)이 형태 속 물기둥과 맞도록 원본 물줄기를 배치
+  const bW = Math.max(2, S.fw[0] + S.fw[1] * (H - 1));
+  const bC = S.fc[0] + S.fc[1] * (H - 1);
+  const sw = W * (wb / bW);
+  const sx = tipX - bC * (sw / W);
   const step = 3;
   const n = Math.ceil((sh * len) / step);
   const k = sw / W;
@@ -251,8 +256,10 @@ export function drawStream(c, S, box, t, len, a, still) {
   const { fc, fw } = S;
   const cx = (f) => sx + (fc[0] + fc[1] * f * (H - 1)) * k;
   const ww = (f) => Math.max(2, fw[0] + fw[1] * f * (H - 1)) * k;
-  const wobAt = (f) => Math.sin(f * 15 - t * 11) * 1.1 * f + Math.sin(f * 37 - t * 23) * 0.5 * f;
-  const neckAt = (f) => 1 + 0.07 * f * Math.sin(f * 26 - t * 16) - 0.08 * f;
+  // 이음매(바닥)에서는 흔들림·굵기 변화가 0이 되도록 → 형태 속 물기둥과 어긋나지 않음
+  const pin = (f) => 1 - smooth((f - 0.8) / 0.2);
+  const wobAt = (f) => (Math.sin(f * 15 - t * 11) * 1.1 * f + Math.sin(f * 37 - t * 23) * 0.5 * f) * pin(f);
+  const neckAt = (f) => 1 + 0.06 * f * Math.sin(f * 26 - t * 16) * pin(f);
   const headAt = (f) => (tailF < 1 ? Math.sqrt(clamp01((tailF - f) / 0.035)) : 1);
 
   // 물기둥은 별도 캔버스에 행 단위로 그린 뒤 아주 살짝 흐려 합성 (행 경계가 보이지 않게)

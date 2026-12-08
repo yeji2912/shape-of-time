@@ -254,14 +254,19 @@ export default function Nucleation({ reduced, coarse, onBack, onImprint, covered
       dpr = Math.min(1.75, window.devicePixelRatio || 1);
       W = r.width;
       H = r.height;
-      canvas.width = Math.max(1, Math.round(W * dpr));
-      canvas.height = Math.max(1, Math.round(H * dpr));
       const portrait = W / H < 1.2;
+      // 가로 화면에서 스테이지 위에 여백이 있으면 캔버스를 화면 맨 위까지 늘려 물줄기가 위에서부터 이어지게
+      const root = scene.closest('.nuc');
+      const E = portrait || !root ? 0 : Math.max(0, Math.round(r.top - root.getBoundingClientRect().top));
+      canvas.style.top = `${-E}px`;
+      canvas.style.height = `${H + E}px`;
+      canvas.width = Math.max(1, Math.round(W * dpr));
+      canvas.height = Math.max(1, Math.round((H + E) * dpr));
       const fw = portrait ? Math.min(W * 0.98, H * 1.9) : W * 0.68;
       const fh = fw * (530 / 1232);
       const bx = W * (portrait ? 0.5 : 0.505);
       const by = H * (portrait ? 0.9 : 0.77);
-      L = { fw, fh, bx, by, fx: bx - fw / 2, fy: by - fh, floor: by + fh * 0.015 };
+      L = { fw, fh, bx, by, fx: bx - fw / 2, fy: by - fh, floor: by + fh * 0.015, ext: E };
       off.width = Math.ceil(fw * dpr);
       off.height = Math.ceil(fh * dpr);
       fro.width = off.width;
@@ -418,25 +423,30 @@ export default function Nucleation({ reduced, coarse, onBack, onImprint, covered
         const sAlpha = 1 - 0.65 * smooth((t - 40) / 18);
         const gw = fw * grow;
         const gh = fh * grow;
-        const tipX = bx - gw / 2 + gw * 0.465;
-        const tipY = by - gh + gh * 0.09;
-        const sh = tipY + H * 0.03;
-        const sw = sh * (132 / 372);
-        const sx = tipX - sw * 0.12;
-        const sy = tipY - sh;
+        // 형태 이미지에 이미 그려진 물기둥(윗부분)에 정확히 이어 붙인다: 중심 x 0.4716, 폭 0.0276, 윗끝 y 0.065
+        const gx = bx - gw / 2;
+        const gy = by - gh;
+        const tipX = gx + gw * 0.4716;
+        const tipY = gy + gh * 0.078;
+        const topY = -L.ext - H * 0.02;
+        const sh = tipY - topY;
+        const wb = gw * 0.0285;
+        const sx = 0;
+        const sy = topY;
+        const sw = 0;
         if (len > 0) {
-          if (S) drawStream(c, S, { sx, sy, sw, sh }, t, len, sAlpha, reduced);
+          if (S) drawStream(c, S, { sx, sy, sw, sh, tipX, wb }, t, len, sAlpha, reduced);
           else {
             c.globalAlpha = sAlpha;
-            c.drawImage(stream, 0, 0, 132, 372 * len, sx, sy, sw, sh * len);
+            const fsw = sh * (132 / 372);
+            c.drawImage(stream, 0, 0, 132, 372 * len, tipX - fsw * 0.17, sy, fsw, sh * len);
             c.globalAlpha = 1;
           }
         }
         // 착수 지점: 물결 링, 왕관, 포물선을 그리는 물방울
         // 물이 실제로 닿는 표면 높이 (형태의 윗면)
-        let hitY = tipY + gh * 0.02;
-        if (alphaCols) hitY = Math.max(hitY, by - gh + alphaCols[Math.round(0.465 * (alphaCols.length - 1))] * gh + gh * 0.03);
-        if (t > 1.15 && !reduced) drawSplash(c, tipX, hitY, fw, fh, t, sAlpha * smooth((t - 1.15) / 0.35), crystalAt(t));
+        const hitY = gy + gh * 0.19;
+        if (t > 1.15 && !reduced) drawSplash(c, gx + gw * 0.466, hitY, fw, fh, t, sAlpha * smooth((t - 1.15) / 0.35), crystalAt(t));
       }
 
       // ---- 사용자가 떨어뜨린 물방울: 낙하 → 접촉 → 결정 ----
@@ -496,7 +506,7 @@ export default function Nucleation({ reduced, coarse, onBack, onImprint, covered
       g.addColorStop(1, '#e3dbdf');
       x.fillStyle = g;
       x.fillRect(0, 0, tw, th);
-      x.drawImage(canvas, 0, 0, tw, th);
+      x.drawImage(canvas, 0, L.ext * dpr, W * dpr, H * dpr, 0, 0, tw, th);
       let url = null;
       try {
         url = cc.toDataURL('image/jpeg', 0.86);
@@ -617,6 +627,7 @@ export default function Nucleation({ reduced, coarse, onBack, onImprint, covered
         sim.dirty = false;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.translate(0, L.ext * dpr);
         render(sim.t, ctx, W, H, dpr);
       }
       raf = requestAnimationFrame(frame);
